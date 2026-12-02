@@ -51,7 +51,7 @@ def public_sources(portable: bool = False) -> dict[str, Path]:
     """One explicit public source set shared by both archive builders."""
     selected = {name: ROOT/name for name in
                 ('AGENTS.md', 'LICENSE', 'NOTICE.md', 'SECURITY.md', 'server.json', 'pyproject.toml',
-                 'requirements.lock.txt', '.gitignore', '.gitattributes', 'README.zh-CN.md', '.github/workflows/ci.yml')}
+                 'requirements.lock.txt', '.gitignore', '.gitattributes', 'README.en.md', '.github/workflows/ci.yml')}
     selected['README.md'] = ROOT/('docs/SHARE.md' if portable else 'README.GITHUB.md')
     selected['docs/NATIVE.md'] = ROOT/'docs/NATIVE-PORTABLE.md'
     showcase = ROOT/'docs/assets/v3-showcase.png'

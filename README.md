@@ -2,13 +2,13 @@
 
 # MapGIS Local Agent
 
-### Production-Grade Geological Cartography & Local GIS Agent Platform (v3.0.0)
+### 面向地质制图与空间分析的工程级本机 Agent 平台（v3.0.0）
 
-**Turn Claude, Cursor, Codex, or Antigravity into a verifiable, non-intrusive geological GIS workstation — cutting MCP context overhead by 94.4% (`259 KB → 14.5 KB`) with 30/30 MapGIS-Bench execution and zero desktop hijacking.**
+**让 Claude、Cursor、Codex 或 Antigravity 安全、可复现、不抢占桌面地完成专业 MapGIS 工作——MCP 上下文开销直降 94.4%（`259 KB → 14.5 KB`），MapGIS-Bench 30/30 全通过，零原件覆写。**
 
 <p>
-  <a href="README.md"><img src="https://img.shields.io/badge/Language-English-0f172a?style=flat-square" alt="English"></a>
-  <a href="README.zh-CN.md"><img src="https://img.shields.io/badge/语言-简体中文-16a34a?style=flat-square" alt="简体中文"></a>
+  <a href="README.md"><img src="https://img.shields.io/badge/语言-简体中文-16a34a?style=flat-square" alt="简体中文"></a>
+  <a href="README.en.md"><img src="https://img.shields.io/badge/Language-English-0f172a?style=flat-square" alt="English"></a>
   <a href="https://github.com/Nolanlaw/mapgis-local-agent/releases/tag/v3.0.0"><img src="https://img.shields.io/badge/Release-v3.0.0-2563eb?style=flat-square" alt="Release v3.0.0"></a>
   <a href="https://github.com/Nolanlaw/mapgis-local-agent/actions/workflows/ci.yml"><img src="https://github.com/Nolanlaw/mapgis-local-agent/actions/workflows/ci.yml/badge.svg" alt="CI Status"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache--2.0-f59e0b?style=flat-square" alt="Apache-2.0 License"></a>
@@ -18,80 +18,80 @@
 </p>
 
 <p>
-  <a href="#-quick-start">Quick Start</a> ·
-  <a href="#-why-mapgis-local-agent">Why This Project</a> ·
-  <a href="#-try-these-prompts">Example Prompts</a> ·
-  <a href="#-architecture">Architecture</a> ·
-  <a href="#-benchmarks--verification">Benchmarks</a> ·
-  <a href="docs/V3-DELIVERY-REPORT.md">v3.0 Report</a> ·
-  <a href="https://github.com/Nolanlaw/mapgis-local-agent/releases/latest">Download .mcpb</a>
+  <a href="#快速开始">快速开始</a> ·
+  <a href="#为什么选择本项目">核心对比</a> ·
+  <a href="#直接这样对-ai-说话">实战示例</a> ·
+  <a href="#系统架构">系统架构</a> ·
+  <a href="#实测基准与验证">实测数据</a> ·
+  <a href="docs/V3-DELIVERY-REPORT.md">v3.0 交付报告</a> ·
+  <a href="https://github.com/Nolanlaw/mapgis-local-agent/releases/latest">下载 .mcpb</a>
 </p>
 
 <br />
 
-<img src="docs/assets/v3-showcase.png" alt="MapGIS Local Agent v3.0.0 Synthetic Cartographic DRC, 300-DPI Violation Crop, Pixel-Diff Heatmap, and Drillhole Section Previews" width="96%" />
+<img src="docs/assets/v3-showcase.png" alt="MapGIS Local Agent v3.0.0 地质 DRC 审图、300dpi 局部放大、差异热图与钻孔剖面实测预览" width="96%" />
 
-<sub>*All four panels above are deterministic renders generated from synthetic test fixtures during v3.0.0 verification — zero private or proprietary map data.*</sub>
+<sub>*以上四联图全部由 v3.0.0 验证流程使用合成测试数据确定性生成，不含任何私密或专有地质数据。*</sub>
 
 </div>
 
 ---
 
-## Why MapGIS Local Agent?
+## 为什么选择本项目
 
-Legacy desktop GIS software was built for manual clicks, not autonomous AI agents. Naive MCP wrappers dump 100+ raw endpoints into the LLM context window, overwrite source files, hijack the user's cursor, and silently corrupt Chinese geodetic projections (`CGCS2000` / `EPSG:4528`).
+传统桌面 GIS 为人工点击而设计。常见的“薄包装 MCP”直接把上百个接口塞进上下文，不仅撑爆 Token、容易选错工具，还会面临覆写原件、抢占桌面键鼠、以及静默破坏中国坐标系（`CGCS2000` / `EPSG:4528` 4,000 万米假东距）等致命工程隐患。
 
-**MapGIS Local Agent v3.0.0** treats geological mapmaking like an audited compiler and EDA toolchain:
+**MapGIS Local Agent v3.0.0** 引入了编译器、EDA 芯片设计规则检查（DRC/LVS）与数据库事务围栏思想：
 
-| Capability | Typical GUI RPA / Mouse Bots | Naive 100+ Tool MCP Wrapper | **MapGIS Local Agent v3.0.0** |
+| 维度 | 传统 GUI 键鼠自动化（RPA） | 普通 100+ 工具套壳 MCP | **MapGIS Local Agent v3.0.0** |
 | :--- | :---: | :---: | :---: |
-| **Desktop & Cursor Safety** | Hijacks mouse & focus | Often attaches to user GUI | **Zero hijacking** — isolated x86 worker & Windows Private Desktop |
-| **Context Window Cost** | High screenshot token burn | ~74,260 tokens (123 tools) | **~4,155 tokens (`hybrid` 21 tools, -94.4%)** / **~2,757 (`compact` 15, -96.3%)** |
-| **Source File Safety** | Edits originals directly | Overwrites or partial writes | **SHA-256 guards + Immutable CAS (>1 GB tested) + `publisher_epoch` fencing** |
-| **Reproducibility & Recovery** | Fragile, blind retries | No DAG cache or checkpoints | **Declarative `MapPlan IR`**, ordered role `CacheKey`, fault-resume & redacted **FDR** |
-| **Geological QA (DRC / LVS)** | None | Basic geometry checks | **`GB/T 958-2015` + `DZ/T 0179-2025` LVS**, 300-DPI crop callouts & pixel-diff heatmap |
-| **CGCS2000 & Zone Traps** | Manual guesswork | Silent WGS84 fallback / fails `EPSG:4528` | **Hash-bound CRS sidecar (`4490`/`4528`/`4549`)**, blocks 40,000,000 m easting mixups |
-| **Native 6.7 Penetration** | Fragile UI clicks | File-only or partial | **6/6 registration-free COM libs**, L2 DLLs, **section V5** verified UI macros |
-| **Cross-Software Bridge** | Manual export | None | **ArcGIS Pro / Surpac / CorelDRAW / QGIS / GeoSciML** with 9-facet retention matrix |
+| **桌面键鼠安全** | 强占鼠标与焦点 | 常需挂载用户前台窗口 | **零抢占** — 隔离 x86 子进程 + Windows 私有桌面 |
+| **上下文 Token 成本** | 高频截图消耗巨大 | ~74,260 Token（123 工具） | **~4,155 Token（`hybrid` 21 工具，-94.4%）** / **~2,757（`compact` 15，-96.3%）** |
+| **原件与发布安全** | 直接修改原件 | 易覆写或半截写入 | **SHA-256 守卫 + 不可变 CAS（实测 >1 GB）+ `publisher_epoch` 围栏** |
+| **可复现与断点续跑** | 脆弱、盲目重跑 | 无 DAG 缓存与检查点 | **声明式 `MapPlan IR`**、有序角色 `CacheKey`、故障恢复与脱敏 **FDR 黑匣子** |
+| **地质质检闭环** | 无 | 仅基础几何有效性 | **`GB/T 958-2015` + `DZ/T 0179-2025` LVS**、300 dpi 违规放大与差异热图 |
+| **CGCS2000 与带号陷阱** | 人工肉眼核对 | 静默退化 WGS84 / 拒收 `4528` | **哈希绑定 CRS 伴生契约（`4490`/`4528`/`4549`）**，严拦 4,000 万米假东距混用 |
+| **原厂 6.7 深度穿透** | 脆弱弹窗点击 | 仅纯文件读写 | **6/6 无注册表 COM 库**、L2 DLL、**自由工作室 `section V5`** 已验证 UI 宏 |
+| **跨软件协同桥接** | 手工倒腾格式 | 无 | **ArcGIS Pro / Surpac / CorelDRAW / QGIS / GeoSciML**（含 9 维保真声明） |
 
 ---
 
-## Quick Start
+## 快速开始
 
-Choose the packaging mode that fits your workflow — **headless file/QA/interchange tools work out of the box without a MapGIS installation**, and native MapGIS 6.7 execution opts in locally with your own licensed copy.
+支持**纯无头开源模式（无需安装 MapGIS 即可使用文件编辑、MapPlan、DRC 审图、注记避让、视觉预览与跨软件互操作）**，也可按需本地授权绑定你自己的正版 MapGIS 6.7 安装目录。
 
-### Option 0: Agent-Assisted 1-Prompt Setup (Easiest — Recommended)
+### 方式零：发给 AI Agent 一句话全自动安装（最省心，推荐）
 
-Paste this prompt directly into **Claude Code, Cursor, Codex, or Antigravity**:
+直接把下面这句话复制发给你的 **Claude Code / Cursor / Codex / Antigravity**：
 
-> *"Clone `https://github.com/Nolanlaw/mapgis-local-agent.git` into a short local path (e.g. `D:\MapGIS-Agent`), detect if I have a licensed MapGIS 6.7 installation (containing `program\mdiedit6x.exe`), run `.\scripts\Setup.ps1` with `-Surface hybrid` (plus `-MapGISInstallation`, `-EnableNativeLegacyHost`, `-EnablePrivateUi` if MapGIS 6.7 is found), register the generated `mcp-config.local.json` entry in my current MCP client config, install `packaging/skill/SKILL.md` into my agent skills folder, and verify with `scripts/portable.py doctor` and `scripts/self_test.py`."*
+> “请帮我把 `https://github.com/Nolanlaw/mapgis-local-agent.git` 克隆到一个短路径目录（例如 `D:\MapGIS-Agent`），检查我电脑上是否装有 MapGIS 6.7（含 `program\mdiedit6x.exe`），运行 `.\scripts\Setup.ps1 -Surface hybrid`（如找到 MapGIS 6.7 则一并加上 `-MapGISInstallation`、`-EnableNativeLegacyHost`、`-EnablePrivateUi`），把生成的 `mcp-config.local.json` 接入我当前客户端的 MCP 配置，同时把 `packaging/skill/SKILL.md` 安装到我的 Agent Skills 目录，最后跑一遍 `scripts/portable.py doctor` 和 `scripts/self_test.py` 验证连通。”
 
-### Option 1: One-Click Desktop Extension (`.mcpb`)
+### 方式一：一键桌面扩展（`.mcpb`）
 
-Download [`mapgis-local-agent-3.0.0.mcpb`](https://github.com/Nolanlaw/mapgis-local-agent/releases/latest) from Releases (MCPB v0.4, verified on non-ASCII Windows paths, launches the 21-tool `hybrid` surface).
+前往 [GitHub Releases](https://github.com/Nolanlaw/mapgis-local-agent/releases/latest) 下载 `mapgis-local-agent-3.0.0.mcpb`（MCPB v0.4，已在中文路径目录实测解包启动并枚举 21 工具）。
 
-### Option 2: Install from Source (Windows, Python 3.12+)
+### 方式二：从源码一键安装（Windows，Python 3.12+）
 
-The repository ships a prebuilt isolated x86 `MapgisNativeWorker.exe` (no Visual Studio needed for normal use):
+仓库已附预编译隔离 x86 `MapgisNativeWorker.exe`，常规使用无需安装 Visual Studio：
 
 ```powershell
-# Headless mode (file I/O, MapPlan IR, DRC/LVS, label placement, visual previews, cross-software interchange)
+# 纯无头模式（无需本机 MapGIS 安装）
 .\scripts\Setup.ps1 -Surface hybrid
 
-# Full native mode (binds your existing licensed MapGIS 6.7 installation; no registry or system DEP changes)
+# 完整原生模式（绑定本机已有正版 MapGIS 6.7；不修改系统注册表或全局 DEP 设置）
 .\scripts\Setup.ps1 -MapGISInstallation 'D:\MapGIS67' -EnableNativeLegacyHost -EnablePrivateUi -Surface hybrid
 ```
 
 <details>
-<summary><b>Connect to Claude Code, Cursor, Antigravity, or Codex CLI (Copy-Paste Configs)</b></summary>
+<summary><b>接入 Claude Code / Cursor / Antigravity / Codex CLI（直接复制配置）</b></summary>
 
-Generate an exact client snippet anytime without modifying your global configs:
+也可随时用 CLI 生成精准配置片段（仅输出到终端，绝不改动全局配置）：
 
 ```powershell
 .\.venv\Scripts\python.exe -s -B -X utf8 scripts/mapgis_cli.py setup-snippet --client auto --surface hybrid --root 'D:\MapGIS-Agent'
 ```
 
-**Claude Code / Cursor / Antigravity (`mcpServers` JSON):**
+**Claude Code / Cursor / Antigravity（合并进 `mcpServers`）：**
 
 ```json
 {
@@ -109,7 +109,7 @@ Generate an exact client snippet anytime without modifying your global configs:
 }
 ```
 
-**Codex CLI (`~/.codex/config.toml`):**
+**Codex CLI（写入 `~/.codex/config.toml`）：**
 
 ```toml
 [mcp_servers.mapgis_local]
@@ -117,71 +117,71 @@ command = "D:/MapGIS-Agent/.venv/Scripts/python.exe"
 args = ["-s", "-B", "-X", "utf8", "D:/MapGIS-Agent/scripts/launch_mcp.py", "--root", "D:/MapGIS-Agent", "--surface", "hybrid"]
 ```
 
-**Standalone Agent Skill:** Drop [`packaging/skill/SKILL.md`](packaging/skill/SKILL.md) into any MCP-capable agent host.
+**独立 Agent Skill**：直接将 [`packaging/skill/SKILL.md`](packaging/skill/SKILL.md) 装入任意支持 Skill 的 Agent 宿主。
 
 </details>
 
-### Option 3: Python SDK, Modern CLI & Streamable HTTP
+### 方式三：Python SDK、现代 CLI 与 Streamable HTTP
 
 ```python
 from mapgis_agent import MapGISClient, MapPlan
 
 client = MapGISClient("D:/my-geology-project", surface="hybrid")
-print(client.discover("topology polygonize", limit=5))
+print(client.discover("拓扑造区", limit=5))
 print(client.detect_providers())
 ```
 
 ```powershell
-# Modern CLI (shares the exact same registry and safety ledger as MCP)
-.\.venv\Scripts\python.exe -s -B -X utf8 scripts/mapgis_cli.py discover 'drillhole section' --root 'D:\MapGIS-Agent'
+# 现代 CLI（与 MCP 共享同一套工具注册表与安全账本）
+.\.venv\Scripts\python.exe -s -B -X utf8 scripts/mapgis_cli.py discover '钻孔剖面' --root 'D:\MapGIS-Agent'
 .\.venv\Scripts\python.exe -s -B -X utf8 scripts/mapgis_cli.py doctor --root 'D:\MapGIS-Agent'
 
-# Optional Streamable HTTP transport (bound to 127.0.0.1:8765/mcp with Host & Origin validation)
+# 可选 Streamable HTTP 传输（默认仅监听 127.0.0.1:8765/mcp，内置 Host/Origin 校验）
 .\.venv\Scripts\python.exe -s -B -X utf8 scripts/launch_mcp.py --root 'D:\MapGIS-Agent' --surface hybrid --transport streamable-http
 ```
 
 ---
 
-## Try These Prompts
+## 直接这样对 AI 说话
 
-Once connected, talk to your AI agent in natural language:
+接通后，你可以直接用自然语言指挥 Agent 完成完整专业工序：
 
-1. **Topological Clean + Cartographic DRC Audit**
-   > *"Inspect `faults.wl` and `strata.wp`, keep originals untouched, run full DRC against `GB/T 958-2015` and `DZ/T 0179-2025`, check for `EPSG:4528` vs `EPSG:4549` false-easting traps, render 300-DPI zoomed crops around every violation, and summarize fixes."*
-2. **Editable Label Deconfliction + Visual Diff**
-   > *"Run simulated-annealing label placement on `annotations.wt` while locking physical IDs `[1, 4, 9]`, preview the before/after pixel-diff heatmap, and prepare a reversible native patch without rasterizing the text."*
-3. **End-to-End Drillhole Section & Multi-Track Column**
-   > *"Build a reproducible `MapPlan` from `collar.csv`, `survey.csv`, `lithology.csv`, and `assay.csv` using minimum-curvature trajectories and 2x vertical exaggeration, generate editable native WT/WL/WP + MPJ outputs, verify reopening in `BAS60` and `section V5`, and export a redacted `.mapgis-fdr.zip`."*
-4. **Multi-Sheet Edge Matching + Cross-Software Handoff**
-   > *"Validate schema consistency between adjacent sheets `H50E001001` and `H50E001002`, report attribute conflicts without silently overwriting them, stitch matching boundaries, and export verified handoff packages for ArcGIS Pro (`.gpkg`), Surpac (`.str`), and CorelDRAW (`.dxf` + `.svg`) with the 9-facet retention matrix."*
+1. **拓扑造区 + 地质图 DRC/LVS 全链路审图**
+   > “检查 `faults.wl` 和 `strata.wp`，绝对保留原件，按 `GB/T 958-2015` 和 `DZ/T 0179-2025` 做全套 DRC/LVS 审查，排查是否存在 `EPSG:4528` 与 `EPSG:4549` 假东距混用，对每个违规点输出 300 dpi 局部放大图并给出修复建议。”
+2. **可编辑原生注记自动避让 + 视觉差分核验**
+   > “对 `annotations.wt` 运行模拟退火注记避让，锁定人工已确认的物理 ID `[1, 4, 9]` 不动，输出修改前后的像素差异热图，并准备可编辑的原生 WT 偏移补丁（不要栅格化文字）。”
+3. **钻孔勘探线剖面 + 多道综合柱状图端到端成图**
+   > “根据 `collar.csv`、`survey.csv`、`lithology.csv`、`assay.csv` 构建可复现 `MapPlan`，采用最小曲率法轨迹和 2 倍垂向夸大生成可编辑原生 WT/WL/WP 与 MPJ，通过 `BAS60` 与私有桌面 `section V5` 打开验证，并导出脱敏 `.mapgis-fdr.zip` 留档。”
+4. **多图幅接边缝合 + 跨软件专业交接**
+   > “校验相邻标准图幅 `H50E001001` 与 `H50E001002` 的字段字典一致性，报告属性冲突绝不静默覆盖，对属性一致的边界执行中点缝合，并导出带 9 维保真/损耗声明矩阵的 ArcGIS Pro（`.gpkg`）、Surpac（`.str`）和 CorelDRAW（`.dxf` + `.svg`）交接包。”
 
 ---
 
-## Architecture
+## 系统架构
 
 ```mermaid
 flowchart TB
-    subgraph Clients["Client Surfaces (4-Way Encapsulation)"]
-        MCP["MCP Server<br/>stdio (fd-1 guard) / Streamable HTTP"]
+    subgraph Clients["四态统一接入层"]
+        MCP["MCP 服务<br/>stdio (fd-1 守卫) / Streamable HTTP"]
         SDK["Python SDK<br/>MapGISClient / Workspace / MapPlan"]
-        CLI["Modern CLI<br/>discover / plan / drc / doctor"]
-        SKILL["Portable Agent Skill & .mcpb"]
+        CLI["现代 CLI<br/>discover / plan / drc / doctor"]
+        SKILL["独立 Agent Skill 与 .mcpb 扩展"]
     end
 
-    subgraph Control["Protocol, Planning & Verification Core"]
-        SURF["3-Tier MCP Surfaces<br/>hybrid (21) / compact (15) / legacy (123)"]
-        PLAN["MapPlan IR DAG Engine<br/>Ordered Role CacheKey & Checkpoint Resume"]
-        LEDGER["Immutable CAS (>1 GB) + SQLite Jobs<br/>SHA-256 Guards & publisher_epoch Fencing"]
-        QA["Geological DRC/LVS + Label Placement<br/>300-DPI Visual Diff + Redacted FDR"]
+    subgraph Control["协议、编排与质检内核"]
+        SURF["三态 MCP 协议面<br/>hybrid (21) / compact (15) / legacy (123)"]
+        PLAN["MapPlan IR DAG 引擎<br/>有序角色 CacheKey 与断点续跑"]
+        LEDGER["不可变 CAS (>1 GB) + SQLite 任务机<br/>SHA-256 守卫与 publisher_epoch 围栏"]
+        QA["地质 DRC/LVS + 注记避让<br/>300 dpi 视觉差异图 + 脱敏 FDR"]
     end
 
-    subgraph Engines["Isolated Execution Backends (Tier A–D ABI Profiles)"]
-        OPEN["Tier D: Headless Open Engine<br/>pymapgis / Shapely / PROJ / GDAL / SciPy / pyvips"]
-        COM["Tier A–C: Isolated x86 Native Host (/NXCOMPAT:NO)<br/>BAS60 Warm Pool + 6/6 Reg-Free COM + L2 DLLs"]
-        UI["Private Desktop UI Macros<br/>21 Non-Server Modules incl. section V5 (Zero Input Hijack)"]
+    subgraph Engines["隔离执行层（Tier A–D 外置 ABI 分级）"]
+        OPEN["Tier D：纯开源无头引擎<br/>pymapgis / Shapely / PROJ / GDAL / SciPy / pyvips"]
+        COM["Tier A–C：隔离 x86 原生宿主 (/NXCOMPAT:NO)<br/>BAS60 温热池 + 6/6 无注册表 COM + L2 DLL"]
+        UI["私有桌面已验证 UI 宏<br/>21 个非服务器原厂模块含 section V5（零键鼠抢占）"]
     end
 
-    subgraph Bridge["Cross-Software Geo-Interchange (9-Facet Retention Matrix)"]
+    subgraph Bridge["跨软件地学互操作桥接（9 维保真声明矩阵）"]
         XFER["ArcGIS Pro (.gpkg) · Surpac (.str/CSV) · CorelDRAW (DXF/SVG) · QGIS · GeoSciML"]
     end
 
@@ -195,58 +195,56 @@ flowchart TB
 
 ---
 
-## Benchmarks & Verification
+## 实测基准与验证
 
-All metrics below are directly measured on a licensed local MapGIS 6.7 host and archived in [`docs/V3-DELIVERY-REPORT.md`](docs/V3-DELIVERY-REPORT.md):
+以下所有数据均源自本机实测回执，完整索引见 [`docs/V3-DELIVERY-REPORT.md`](docs/V3-DELIVERY-REPORT.md)：
 
-### 1. MCP Surface Compression & MapGIS-Bench (30 Paired Tasks)
+### 1. MCP 三态表面与 MapGIS-Bench（30 题真实配对评测）
 
-| Surface | Tools | `tools/list` Payload | Est. Tokens | Token Reduction | MapGIS-Bench (30 Tasks) | Safety Checks |
+| 表面 | 工具数 | `tools/list` 字节 | 估算 Token | Token 压缩率 | MapGIS-Bench（30 题） | 安全拦截 |
 | :--- | ---: | ---: | ---: | ---: | :---: | :---: |
 | `legacy` | 123 | 259,909 B | ~74,260 | — | 10 / 30 | 2 / 4 |
 | `compact` | 15 | 9,647 B | ~2,757 | **-96.29%** | **30 / 30 (100%)** | **4 / 4** |
-| **`hybrid` (Recommended)** | **21** | **14,540 B** | **~4,155** | **-94.41%** | **30 / 30 (100%)** | **4 / 4** |
+| **`hybrid`（推荐）** | **21** | **14,540 B** | **~4,155** | **-94.41%** | **30 / 30 (100%)** | **4 / 4** |
 
-- **Bilingual Geological Discovery**: **48 / 48 (100%)** Top-5 hit rate, median **0.72 ms**, P95 **0.95 ms**.
-- **Full Regression Suite**: **`1,498 passed, 0 failed`** (4 optional external host skips: `DesktopProbe.exe` ×2, `pwsh.exe` ×2).
+- **双语地质检索**：**48 / 48（100%）** Top-5 命中，中位 **0.72 ms**，P95 **0.95 ms**。
+- **全仓回归测试**：**`1,498 passed, 0 failed`**（仅 4 项因本机缺可选外部工具跳过：`DesktopProbe.exe`×2、`pwsh.exe`×2）。
 
-### 2. Core Engineering Metrics
+### 2. 核心工程实测指标
 
-| Subsystem | Verified Measurement |
+| 子系统 | 实测结果 |
 | :--- | :--- |
-| **Immutable CAS Store** | Published & verified **1,073,741,825 B (>1 GB)** single object with a 28,672 B SQLite ledger and hardlink count = 1 |
-| **3-Tier Native Worker Pool** | Median read latency **`881.9 ms → 11.6 ms`** (warm pool); paired edit step **`765.6 ms → 183.4 ms`**; `A→B→A` 12/12 isolation checks passed (`violations: []`) |
-| **Registration-Free COM (L1)** | **6 / 6** libraries verified (`MapGisBasCom1`, `proj60`, `AttCom`, `MapGisMapCom`, `MapgisLayerCom`, `MapGisDspCom`), **19 / 21** real scenarios passed |
-| **Hotspot Complexity Refactor** | Max cyclomatic complexity reduced: `vector.py` **`234 → 32` (-86.3%)**, `volume_native.py` **`134 → 38` (-71.6%)**, `native_ui_core.py` **`81 → 46` (-43.2%)** |
-| **License & Supply Chain** | SPDX 2.3 SBOM covers 65 installed distributions / 84 packages with **0 `UNKNOWN` licenses**; 0 direct GPL `winhlp` imports outside standalone indexer |
+| **不可变 CAS 大对象库** | 写入并校验读回 **1,073,741,825 B（>1 GB）** 单对象，SQLite 账本仅 28,672 B、硬链接数 = 1 |
+| **三级原生进程池** | 只读中位延迟 **`881.9 ms → 11.6 ms`**；配对编辑步 **`765.6 ms → 183.4 ms`**；`A→B→A` 12/12 隔离校验零串味 |
+| **无注册表 COM（L1）** | **6 / 6** 原厂 COM 库全通（`MapGisBasCom1`/`proj60`/`AttCom`/`MapGisMapCom`/`MapgisLayerCom`/`MapGisDspCom`），**19 / 21** 实测场景通过 |
+| **热点圈复杂度解耦** | 最大圈复杂度显著下降：`vector.py` **`234 → 32`（-86.3%）**、`volume_native.py` **`134 → 38`（-71.6%）**、`native_ui_core.py` **`81 → 46`（-43.2%）** |
+| **开源合规与供应链** | SPDX 2.3 SBOM 覆盖 65 个安装分发 / 84 个包，**0 个 `UNKNOWN` 许可**；独立索引进程外 GPL `winhlp` 直接导入数 `0` |
 
 ---
 
-## Tool Surface Reference (`hybrid` — 21 Tools)
+## 工具面速查（`hybrid` 21 工具）
 
 <details>
-<summary><b>Click to expand all 21 tools, 4 MCP Resources/Templates, and 5 Geological Prompts</b></summary>
+<summary><b>展开查看全部 21 个工具、4 类 MCP Resources 与 5 个地质 Prompts</b></summary>
 
-- **15 Compact Deep-Module Tools**: `mapgis_discover`, `mapgis_environment`, `mapgis_inspect`, `mapgis_execute` (routes all 177 catalog operations with optional `async_job=True`), `mapgis_run_plan` (`plan`/`diff`/`apply`/`resume`/`import_mpj`), `mapgis_sdk_flow`, `mapgis_private_ui`, `mapgis_workspace`, `mapgis_job_manage`, `mapgis_tx_commit`, `mapgis_tx_manage`, `mapgis_tx_recovery`, `mapgis_export_plot`, `mapgis_audit_check` (full DRC/LVS/accounting), `mapgis_compare`.
-- **6 High-Frequency Direct Tools (added in `hybrid`)**: `mapgis_read_features`, `mapgis_make_work_copy`, `mapgis_prepare_patch`, `mapgis_prepare_file_operation`, `mapgis_prepare_native_project`, `mapgis_prepare_project_plot`.
-- **MCP Resources & Templates**: `mapgis://operations/catalog`, `mapgis://operations/{operation_id}`, `mapgis://help/{module}/{topic_id}`, `mapgis://standards/cartography`.
-- **MCP Prompts**: `geological-map-production`, `topology-clean-polygonize`, `geochemistry-anomaly-workflow`, `drillhole-section-column`, `scan-to-vector-geology`.
+- **15 个紧凑深模块工具**：`mapgis_discover`、`mapgis_environment`、`mapgis_inspect`、`mapgis_execute`（统一派发全部 177 项注册操作，支持 `async_job=True`）、`mapgis_run_plan`（`plan`/`diff`/`apply`/`resume`/`import_mpj`）、`mapgis_sdk_flow`、`mapgis_private_ui`、`mapgis_workspace`、`mapgis_job_manage`、`mapgis_tx_commit`、`mapgis_tx_manage`、`mapgis_tx_recovery`、`mapgis_export_plot`、`mapgis_audit_check`（全套 DRC/LVS/面积守恒）、`mapgis_compare`。
+- **6 个高频强类型直达工具（`hybrid` 新增）**：`mapgis_read_features`、`mapgis_make_work_copy`、`mapgis_prepare_patch`、`mapgis_prepare_file_operation`、`mapgis_prepare_native_project`、`mapgis_prepare_project_plot`。
+- **MCP Resources / Templates**：`mapgis://operations/catalog`、`mapgis://operations/{operation_id}`、`mapgis://help/{module}/{topic_id}`、`mapgis://standards/cartography`。
+- **地质专业 Prompts**：`geological-map-production`、`topology-clean-polygonize`、`geochemistry-anomaly-workflow`、`drillhole-section-column`、`scan-to-vector-geology`。
 
 </details>
 
 ---
 
-## Honest Operational Boundaries
+## 诚实运行边界
 
-We explicitly document observed host boundaries rather than hiding them:
-
-- **Native 6.7 COM / L2**: `MapGisBasCom1.Field` rejects NULL writes (`HRESULT 0x80020009`); `MapGisMapCom.legend` times out; direct `NetSolver`/`n60_oper` calls trigger modal `#32770` dialogs and are excluded from headless routing; `MapSuvL67.exe` WT header normalization is byte-verified on injected anomalies (live field anomaly sample pending).
-- **Module & Generation Scope**: `DTM6x.exe` is an archive stub without payload (3D scenes use verified native scene SDK & `DTM3DFly`); C/S server-database modules are out of scope; MapGIS 10.x is modeled via the [`MapGIS10ProviderStub`](src/mapgis_agent/providers/mapgis10_stub.py) contract and reports `NOT_INSTALLED_ON_HOST` until a 10.x runtime is present.
-- **Native Licensing**: This repository contains **zero MapGIS binaries, license tools, symbol libraries, or private map data**.
+- **原厂 6.7 COM / L2 边界**：`MapGisBasCom1.Field` 写 NULL 返回 `HRESULT 0x80020009`；`MapGisMapCom.legend` 调用超时；`NetSolver`/`n60_oper` 底层组合调用会触发 `#32770` 弹窗，不纳入无头直调；`MapSuvL67.exe` WT 异常头规范化器已在注入样本上逐字节验真，实机故障原样待补。
+- **模块与代际边界**：`DTM6x.exe` 为缺载荷解包壳（三维走已验证原厂场景 SDK 与 `DTM3DFly`）；C/S 服务器数据库模块刻意排除；MapGIS 10.x 已通过 [`MapGIS10ProviderStub`](src/mapgis_agent/providers/mapgis10_stub.py) 预留 Provider 扩展契约，无 10.x 运行时环境时按 `NOT_INSTALLED_ON_HOST` 报告。
+- **零原厂与私密资产**：本仓库不包含任何 MapGIS 安装程序、授权许可、专有符号库或私人地质图件。
 
 ---
 
-## Documentation & License
+## 文档与开源协议
 
-- [v3.0.0 Delivery Report](docs/V3-DELIVERY-REPORT.md) · [Capabilities](docs/CAPABILITIES.md) · [Local 6.7 Routes](docs/LOCAL67-ROUTES.md) · [Native Interface](docs/NATIVE.md) · [SDK Calls](docs/SDK-CALLS.md) · [Security Policy](SECURITY.md)
-- **License**: Original project code is licensed under **[Apache-2.0](LICENSE)** (provided as-is). Third-party components — including subprocess-isolated GPL-2.0 `winhlp`, standalone CLI AGPL-3.0 `Ghostscript`, and LGPL-3.0 `libvips`/`wellpathpy` — retain their original licenses and compliance sources; see [NOTICE.md](NOTICE.md), [docs/THIRD-PARTY.md](docs/THIRD-PARTY.md), and [packaging/sbom.spdx.json](packaging/sbom.spdx.json).
+- [v3.0.0 交付报告](docs/V3-DELIVERY-REPORT.md) · [能力说明](docs/CAPABILITIES.md) · [本机调用范围](docs/LOCAL67-ROUTES.md) · [原生接口](docs/NATIVE.md) · [SDK 调用](docs/SDK-CALLS.md) · [安全策略](SECURITY.md)
+- **许可协议**：本项目原创代码采用标准 **[Apache-2.0](LICENSE)** 许可协议（按现状提供）。第三方组件（含独立子进程调用的 GPL-2.0 `winhlp`、独立 CLI 调用的 AGPL-3.0 `Ghostscript`、LGPL-3.0 `libvips`/`wellpathpy` 等）保留各自原始许可与源码合规要求，详见 [NOTICE.md](NOTICE.md)、[docs/THIRD-PARTY.md](docs/THIRD-PARTY.md) 与 [packaging/sbom.spdx.json](packaging/sbom.spdx.json)。
